@@ -1,4 +1,4 @@
-// Sample constants and initial queue entries for the starter project.
+// Sample constants and initial queue entries for Campus Central Stationery & Print Shop.
 
 export const SHOP_INFO = {
   name: 'Campus Central Stationery & Print Shop',
@@ -14,10 +14,25 @@ export const SERVICE_CATEGORIES = [
   'Other',
 ];
 
+export const SERVICE_ESTIMATED_MINUTES = {
+  Photocopy: 4,
+  Printing: 5,
+  Binding: 8,
+  'Stationery Purchase': 2,
+  Other: 5,
+};
+
 export const QUEUE_STATUSES = {
   WAITING: 'Waiting',
   SERVING: 'Currently Serving',
   COMPLETED: 'Completed',
+  CANCELLED: 'Cancelled',
+};
+
+export const SHOP_STATUSES = {
+  OPEN: 'Open',
+  PAUSED: 'Paused',
+  CLOSED: 'Closed',
 };
 
 export const YEAR_OPTIONS = [
@@ -28,7 +43,11 @@ export const YEAR_OPTIONS = [
   'Postgraduate',
 ];
 
-// At least 8 sample queue entries across Waiting, Currently Serving, and Completed statuses.
+export const DEMO_ADMIN_CREDENTIALS = {
+  username: 'admin',
+  password: 'admin',
+};
+
 export const sampleQueue = [
   {
     id: 'tok-101',
@@ -41,6 +60,7 @@ export const sampleQueue = [
     description: '40 pages of operating systems notes',
     status: QUEUE_STATUSES.COMPLETED,
     createdAt: '2026-03-10T09:05:00.000Z',
+    completedAt: '2026-03-10T09:10:00.000Z',
   },
   {
     id: 'tok-102',
@@ -53,6 +73,7 @@ export const sampleQueue = [
     description: 'Color print of lab circuit diagrams',
     status: QUEUE_STATUSES.COMPLETED,
     createdAt: '2026-03-10T09:12:00.000Z',
+    completedAt: '2026-03-10T09:18:00.000Z',
   },
   {
     id: 'tok-103',

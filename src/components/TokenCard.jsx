@@ -1,15 +1,26 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Clock, Ticket } from 'lucide-react';
+import { Bell, Check, Clock, Copy, Printer, Ticket, XCircle } from 'lucide-react';
 import { QUEUE_STATUSES } from '../data/sampleQueue';
 import { formatTimestamp } from '../services/queueStorage';
 
 function getStatusClassName(status) {
   if (status === QUEUE_STATUSES.SERVING) return 'status-label status-serving';
   if (status === QUEUE_STATUSES.COMPLETED) return 'status-label status-completed';
+  if (status === QUEUE_STATUSES.CANCELLED) return 'status-label status-cancelled';
   return 'status-label status-waiting';
 }
 
-export default function TokenCard({ token, queuePosition = null, onClearToken }) {
+export default function TokenCard({
+  token,
+  queuePosition = null,
+  onClearToken,
+  onCancelToken,
+  notificationsEnabled = false,
+  onToggleNotifications,
+}) {
+  const [copied, setCopied] = useState(false);
+
   if (!token) {
     return (
       <div className="card empty-state">
@@ -23,23 +34,53 @@ export default function TokenCard({ token, queuePosition = null, onClearToken })
     );
   }
 
+  const handleCopyToken = async () => {
+    try {
+      await navigator.clipboard.writeText(token.tokenNumber);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // Clipboard API unavailable.
+    }
+  };
+
+  const handlePrint = () => {
+    window.print();
+  };
+
+  const isWaiting = token.status === QUEUE_STATUSES.WAITING;
+  const isServing = token.status === QUEUE_STATUSES.SERVING;
+  const isCompleted = token.status === QUEUE_STATUSES.COMPLETED;
+  const isCancelled = token.status === QUEUE_STATUSES.CANCELLED;
+
   return (
-    <div className="card token-card">
+    <div className="card token-card print-slip">
       <div className="token-card-header">
         <div>
           <span className="token-label">Token Number</span>
-          <h2 className="token-number">{token.tokenNumber}</h2>
+          <div className="token-number-row">
+            <h2 className="token-number">{token.tokenNumber}</h2>
+            <button
+              type="button"
+              className="btn-small btn-secondary no-print"
+              onClick={handleCopyToken}
+              aria-label="Copy token number"
+            >
+              {copied ? <Check size={14} /> : <Copy size={14} />}
+              {copied ? 'Copied' : 'Copy'}
+            </button>
+          </div>
         </div>
         <span className={getStatusClassName(token.status)}>{token.status}</span>
       </div>
 
-      {token.status === QUEUE_STATUSES.SERVING && (
+      {isServing && (
         <div className="notice notice-success">
           It&apos;s your turn! Please proceed to the counter now.
         </div>
       )}
 
-      {token.status === QUEUE_STATUSES.WAITING && queuePosition && (
+      {isWaiting && queuePosition && (
         <div className="token-position-box">
           <div className="token-position-item">
             <span className="token-label">Queue Position</span>
@@ -58,9 +99,15 @@ export default function TokenCard({ token, queuePosition = null, onClearToken })
         </div>
       )}
 
-      {token.status === QUEUE_STATUSES.COMPLETED && (
+      {isCompleted && (
         <div className="notice notice-info">
           This token has been completed. You can request a new token anytime.
+        </div>
+      )}
+
+      {isCancelled && (
+        <div className="notice notice-error">
+          This token was cancelled and removed from the active queue.
         </div>
       )}
 
@@ -91,6 +138,12 @@ export default function TokenCard({ token, queuePosition = null, onClearToken })
           <dt>Requested At</dt>
           <dd>{formatTimestamp(token.createdAt)}</dd>
         </div>
+        {token.completedAt && (
+          <div>
+            <dt>Completed At</dt>
+            <dd>{formatTimestamp(token.completedAt)}</dd>
+          </div>
+        )}
         {token.description && (
           <div className="token-detail-full">
             <dt>Description</dt>
@@ -99,13 +152,31 @@ export default function TokenCard({ token, queuePosition = null, onClearToken })
         )}
       </dl>
 
-      <div className="actions-bar token-card-actions">
+      <div className="actions-bar token-card-actions no-print">
         <Link className="button-link" to="/queue">
           View Queue Status
         </Link>
+        <button type="button" className="btn-secondary" onClick={handlePrint}>
+          <Printer size={14} aria-hidden="true" /> Print Slip
+        </button>
+        {isWaiting && onToggleNotifications && (
+          <button
+            type="button"
+            className={notificationsEnabled ? 'btn-primary' : 'btn-secondary'}
+            onClick={onToggleNotifications}
+          >
+            <Bell size={14} aria-hidden="true" />
+            {notificationsEnabled ? 'Alerts On' : 'Notify Me'}
+          </button>
+        )}
+        {isWaiting && onCancelToken && (
+          <button type="button" className="btn-danger" onClick={onCancelToken}>
+            <XCircle size={14} aria-hidden="true" /> Cancel Token
+          </button>
+        )}
         {onClearToken && (
           <button type="button" className="btn-secondary" onClick={onClearToken}>
-            Clear Active Token
+            Clear View
           </button>
         )}
       </div>

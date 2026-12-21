@@ -5,6 +5,7 @@ import Dashboard from './pages/Dashboard';
 import GenerateToken from './pages/GenerateToken';
 import MyToken from './pages/MyToken';
 import QueueStatus from './pages/QueueStatus';
+import NowServingDisplay from './pages/NowServingDisplay';
 import AdminDashboard from './pages/AdminDashboard';
 import About from './pages/About';
 
@@ -31,6 +32,7 @@ export default function App() {
             <Route path="/generate" element={<GenerateToken />} />
             <Route path="/my-token" element={<MyToken />} />
             <Route path="/queue" element={<QueueStatus />} />
+            <Route path="/display" element={<NowServingDisplay />} />
             <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/about" element={<About />} />
             <Route path="*" element={<NotFound />} />

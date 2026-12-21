@@ -1,19 +1,21 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Clock, ListOrdered, Ticket, Users } from 'lucide-react';
+import { Clock, ListOrdered, Ticket, Tv, Users } from 'lucide-react';
 import StatCard from '../components/StatCard';
 import QueueTable from '../components/QueueTable';
-import { QUEUE_STATUSES, SHOP_INFO } from '../data/sampleQueue';
+import { QUEUE_STATUSES, SHOP_INFO, SHOP_STATUSES } from '../data/sampleQueue';
 import { useQueue } from '../hooks/useQueue';
 import { getQueueStats, sortQueueForDisplay } from '../services/queueStorage';
 
 export default function Dashboard() {
-  const { queue } = useQueue();
-  const stats = useMemo(() => getQueueStats(queue), [queue]);
+  const { queue, settings } = useQueue();
+  const stats = useMemo(() => getQueueStats(queue, settings), [queue, settings]);
 
   const activePreview = useMemo(() => {
     const activeItems = queue.filter(
-      (item) => item.status !== QUEUE_STATUSES.COMPLETED
+      (item) =>
+        item.status !== QUEUE_STATUSES.COMPLETED &&
+        item.status !== QUEUE_STATUSES.CANCELLED
     );
     return sortQueueForDisplay(activeItems).slice(0, 5);
   }, [queue]);
@@ -27,6 +29,13 @@ export default function Dashboard() {
         </p>
       </div>
 
+      {settings.shopStatus !== SHOP_STATUSES.OPEN && (
+        <div className="notice notice-error" role="status">
+          The shop queue is currently <strong>{settings.shopStatus}</strong>. New
+          token requests are temporarily paused.
+        </div>
+      )}
+
       <div className="actions-bar">
         <Link className="button-link btn-primary" to="/generate">
           Generate Token
@@ -36,6 +45,9 @@ export default function Dashboard() {
         </Link>
         <Link className="button-link" to="/queue">
           Full Queue Status
+        </Link>
+        <Link className="button-link" to="/display">
+          <Tv size={15} aria-hidden="true" /> Live Display
         </Link>
       </div>
 

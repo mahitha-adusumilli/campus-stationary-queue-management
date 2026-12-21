@@ -1,8 +1,11 @@
-import { useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import TokenForm from '../components/TokenForm';
-import { QUEUE_STATUSES } from '../data/sampleQueue';
+import { QUEUE_STATUSES, SHOP_STATUSES } from '../data/sampleQueue';
+import { useQueue } from '../hooks/useQueue';
 import {
   createTokenId,
+  findActiveTokenByStudentId,
   generateNextTokenNumber,
   loadQueue,
   saveActiveToken,
@@ -11,9 +14,25 @@ import {
 
 export default function GenerateToken() {
   const navigate = useNavigate();
+  const { settings } = useQueue();
+  const [duplicateNotice, setDuplicateNotice] = useState(null);
+
+  const isClosed = settings.shopStatus !== SHOP_STATUSES.OPEN;
 
   const handleTokenSubmit = (formData) => {
+    if (isClosed) return;
+
     const currentQueue = loadQueue();
+    const existing = findActiveTokenByStudentId(currentQueue, formData.studentId);
+
+    if (existing) {
+      setDuplicateNotice(existing);
+      saveActiveToken(existing.id);
+      return;
+    }
+
+    setDuplicateNotice(null);
+
     const newToken = {
       id: createTokenId(currentQueue),
       tokenNumber: generateNextTokenNumber(currentQueue),
@@ -47,7 +66,25 @@ export default function GenerateToken() {
         </p>
       </div>
 
-      <TokenForm onSubmitToken={handleTokenSubmit} />
+      {isClosed && (
+        <div className="notice notice-error" role="status">
+          The shop queue is currently <strong>{settings.shopStatus}</strong>. New
+          token requests are temporarily disabled.
+        </div>
+      )}
+
+      {duplicateNotice && (
+        <div className="notice notice-info" role="alert">
+          Student ID <strong>{duplicateNotice.studentId}</strong> already has an
+          active token (<strong>{duplicateNotice.tokenNumber}</strong> —{' '}
+          {duplicateNotice.status}).{' '}
+          <Link to="/my-token" className="text-link">
+            View My Token &rarr;
+          </Link>
+        </div>
+      )}
+
+      <TokenForm onSubmitToken={handleTokenSubmit} disabled={isClosed} />
     </div>
   );
 }

@@ -43,7 +43,7 @@ function validateForm(values) {
   return errors;
 }
 
-export default function TokenForm({ onSubmitToken }) {
+export default function TokenForm({ onSubmitToken, disabled = false }) {
   const [formData, setFormData] = useState({
     studentName: '',
     studentId: '',
@@ -68,8 +68,9 @@ export default function TokenForm({ onSubmitToken }) {
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    const validationErrors = validateForm(formData);
+    if (disabled) return;
 
+    const validationErrors = validateForm(formData);
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       return;
@@ -103,6 +104,7 @@ export default function TokenForm({ onSubmitToken }) {
           onChange={handleChange}
           placeholder="Enter full name"
           required
+          disabled={disabled}
           aria-invalid={Boolean(errors.studentName)}
           aria-describedby={errors.studentName ? 'studentName-error' : undefined}
         />
@@ -125,6 +127,7 @@ export default function TokenForm({ onSubmitToken }) {
           onChange={handleChange}
           placeholder="e.g. CS2023014"
           required
+          disabled={disabled}
           aria-invalid={Boolean(errors.studentId)}
           aria-describedby={errors.studentId ? 'studentId-error' : undefined}
         />
@@ -147,6 +150,7 @@ export default function TokenForm({ onSubmitToken }) {
           onChange={handleChange}
           placeholder="e.g. Computer Science"
           required
+          disabled={disabled}
           aria-invalid={Boolean(errors.department)}
           aria-describedby={errors.department ? 'department-error' : undefined}
         />
@@ -167,6 +171,7 @@ export default function TokenForm({ onSubmitToken }) {
           value={formData.yearOfStudy}
           onChange={handleChange}
           required
+          disabled={disabled}
           aria-invalid={Boolean(errors.yearOfStudy)}
           aria-describedby={errors.yearOfStudy ? 'yearOfStudy-error' : undefined}
         >
@@ -193,6 +198,7 @@ export default function TokenForm({ onSubmitToken }) {
           value={formData.serviceType}
           onChange={handleChange}
           required
+          disabled={disabled}
           aria-invalid={Boolean(errors.serviceType)}
           aria-describedby={errors.serviceType ? 'serviceType-error' : undefined}
         >
@@ -223,6 +229,7 @@ export default function TokenForm({ onSubmitToken }) {
           value={formData.description}
           onChange={handleChange}
           placeholder="Any notes (e.g. number of pages, binding type)"
+          disabled={disabled}
           aria-invalid={Boolean(errors.description)}
           aria-describedby={errors.description ? 'description-error' : undefined}
         />
@@ -233,7 +240,7 @@ export default function TokenForm({ onSubmitToken }) {
         )}
       </div>
 
-      <button type="submit" className="btn-primary">
+      <button type="submit" className="btn-primary" disabled={disabled}>
         Request Token
       </button>
     </form>

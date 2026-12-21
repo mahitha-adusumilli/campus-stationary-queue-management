@@ -723,3 +723,353 @@ button:disabled {
     padding: 16px;
   }
 }
+
+/* Dark Mode Theme */
+[data-theme='dark'] {
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --surface-muted: #273449;
+  --border: #334155;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --primary: #3b82f6;
+  --primary-hover: #2563eb;
+  --primary-soft: #172554;
+  --danger: #f87171;
+  --danger-soft: #450a0a;
+  --danger-border: #991b1b;
+  --waiting-bg: #431407;
+  --waiting-text: #fdba74;
+  --waiting-border: #9a3412;
+  --serving-bg: #064e3b;
+  --serving-text: #6ee7b7;
+  --serving-border: #047857;
+  --completed-bg: #1e293b;
+  --completed-text: #cbd5e1;
+  --completed-border: #475569;
+  --shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+[data-theme='dark'] .queue-row-serving {
+  background-color: rgba(16, 185, 129, 0.12);
+}
+
+/* Error Notice & Cancelled Badge */
+.notice-error {
+  background-color: var(--danger-soft);
+  border-color: var(--danger-border);
+  color: var(--danger);
+}
+
+.status-cancelled {
+  background-color: var(--danger-soft);
+  color: var(--danger);
+  border-color: var(--danger-border);
+}
+
+/* Theme & Mobile Navbar Actions */
+.navbar-mobile-actions {
+  display: none;
+  align-items: center;
+  gap: 8px;
+}
+
+.icon-btn {
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  color: var(--text);
+}
+
+.desktop-theme-btn {
+  margin-left: 4px;
+}
+
+/* Token Card Enhancements */
+.token-number-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Admin Login Card */
+.admin-login-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 24px;
+}
+
+.admin-login-card {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.admin-login-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.login-submit-btn {
+  width: 100%;
+  padding: 10px 14px;
+}
+
+/* Admin Settings & Breakdown */
+.admin-settings-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 20px;
+}
+
+.settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.settings-number-input {
+  width: 96px;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface);
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+.checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  padding-bottom: 6px;
+}
+
+.admin-filter-bar {
+  margin-bottom: 12px;
+}
+
+.breakdown-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.breakdown-row {
+  display: grid;
+  grid-template-columns: 160px 1fr 40px;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.9rem;
+}
+
+.breakdown-label {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.breakdown-track {
+  height: 10px;
+  background-color: var(--surface-muted);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.breakdown-fill {
+  height: 100%;
+  background-color: var(--primary);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.breakdown-count {
+  text-align: right;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* Kiosk Live Now-Serving Display */
+.kiosk-display {
+  background: linear-gradient(160deg, #0f172a 0%, #1e293b 100%);
+  color: #f8fafc;
+  border-radius: var(--radius);
+  padding: 28px;
+  min-height: 70vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  box-shadow: var(--shadow);
+}
+
+.kiosk-display:fullscreen {
+  border-radius: 0;
+  min-height: 100vh;
+  padding: 40px;
+}
+
+.kiosk-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.kiosk-shop-name {
+  font-weight: 700;
+  font-size: 1.1rem;
+  margin-right: 12px;
+}
+
+.kiosk-status-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.kiosk-status-pill.open {
+  background-color: #065f46;
+  color: #a7f3d0;
+}
+
+.kiosk-status-pill.paused {
+  background-color: #991b1b;
+  color: #fecaca;
+}
+
+.kiosk-btn {
+  background-color: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #f8fafc;
+}
+
+.kiosk-btn:hover:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.kiosk-main {
+  text-align: center;
+  padding: 24px 0;
+}
+
+.kiosk-label {
+  font-size: 1rem;
+  letter-spacing: 0.18em;
+  color: #6ee7b7;
+  font-weight: 700;
+}
+
+.kiosk-token-number {
+  font-size: clamp(3.5rem, 11vw, 7rem);
+  font-weight: 800;
+  line-height: 1.05;
+  margin: 12px 0;
+  color: #ffffff;
+}
+
+.kiosk-service {
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+
+.kiosk-student {
+  margin-top: 8px;
+  font-size: 1.1rem;
+  color: #94a3b8;
+}
+
+.kiosk-empty {
+  margin-top: 20px;
+  font-size: 1.5rem;
+  color: #94a3b8;
+}
+
+.kiosk-footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  padding-top: 20px;
+}
+
+.kiosk-upnext-label {
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+  color: #94a3b8;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.kiosk-upnext-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.kiosk-upnext-card {
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+}
+
+.kiosk-upnext-token {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.kiosk-upnext-service {
+  font-size: 0.9rem;
+  color: #cbd5e1;
+}
+
+.kiosk-upnext-empty {
+  color: #94a3b8;
+  font-size: 0.95rem;
+}
+
+/* Responsive additions */
+@media (max-width: 768px) {
+  .navbar-mobile-actions {
+    display: inline-flex;
+  }
+
+  .desktop-theme-btn {
+    display: none;
+  }
+
+  .breakdown-row {
+    grid-template-columns: 120px 1fr 32px;
+  }
+}
+
+/* Print Slip Styles */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff;
+    color: #000000;
+  }
+
+  .print-slip {
+    border: 2px dashed #333333;
+    box-shadow: none;
+    max-width: 100%;
+  }
+}

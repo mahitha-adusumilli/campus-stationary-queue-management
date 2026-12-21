@@ -9,6 +9,7 @@ import {
 function getStatusClassName(status) {
   if (status === QUEUE_STATUSES.SERVING) return 'status-label status-serving';
   if (status === QUEUE_STATUSES.COMPLETED) return 'status-label status-completed';
+  if (status === QUEUE_STATUSES.CANCELLED) return 'status-label status-cancelled';
   return 'status-label status-waiting';
 }
 
@@ -18,6 +19,8 @@ export default function QueueTable({
   maskPII = false,
   onServeToken,
   onCompleteToken,
+  onSkipToken,
+  onReopenToken,
   emptyMessage = 'No queue entries available.',
 }) {
   if (items.length === 0) {
@@ -48,6 +51,8 @@ export default function QueueTable({
           {orderedItems.map((item) => {
             const isServing = item.status === QUEUE_STATUSES.SERVING;
             const isCompleted = item.status === QUEUE_STATUSES.COMPLETED;
+            const isCancelled = item.status === QUEUE_STATUSES.CANCELLED;
+            const isWaiting = item.status === QUEUE_STATUSES.WAITING;
             const displayName = maskPII
               ? maskStudentName(item.studentName)
               : item.studentName;
@@ -73,22 +78,44 @@ export default function QueueTable({
                 </td>
                 {showActions && (
                   <td className="actions-cell">
-                    <button
-                      type="button"
-                      className="btn-small"
-                      disabled={isServing || isCompleted}
-                      onClick={() => onServeToken && onServeToken(item.id)}
-                    >
-                      Mark Serving
-                    </button>
-                    <button
-                      type="button"
-                      className="btn-small btn-secondary"
-                      disabled={isCompleted}
-                      onClick={() => onCompleteToken && onCompleteToken(item.id)}
-                    >
-                      Mark Completed
-                    </button>
+                    {!isCompleted && !isCancelled ? (
+                      <>
+                        <button
+                          type="button"
+                          className="btn-small"
+                          disabled={isServing}
+                          onClick={() => onServeToken && onServeToken(item.id)}
+                        >
+                          Mark Serving
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-small btn-secondary"
+                          onClick={() => onCompleteToken && onCompleteToken(item.id)}
+                        >
+                          Complete
+                        </button>
+                        {isWaiting && onSkipToken && (
+                          <button
+                            type="button"
+                            className="btn-small btn-secondary"
+                            onClick={() => onSkipToken(item.id)}
+                          >
+                            Skip
+                          </button>
+                        )}
+                      </>
+                    ) : (
+                      onReopenToken && (
+                        <button
+                          type="button"
+                          className="btn-small btn-secondary"
+                          onClick={() => onReopenToken(item.id)}
+                        >
+                          Re-open
+                        </button>
+                      )
+                    )}
                   </td>
                 )}
               </tr>

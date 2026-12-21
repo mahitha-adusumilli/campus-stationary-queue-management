@@ -1,27 +1,32 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ACTIVE_TOKEN_STORAGE_KEY,
   QUEUE_STORAGE_KEY,
   QUEUE_UPDATED_EVENT,
-  loadActiveToken,
+  SETTINGS_STORAGE_KEY,
+  loadActiveTokenId,
   loadQueue,
+  loadSettings,
 } from '../services/queueStorage';
 
 /**
- * Subscribes a component to live queue and active token updates
- * across the current tab and other browser tabs.
+ * Subscribes a component to live queue, active token, and settings updates
+ * across the current tab and other browser tabs without double-reading storage.
  */
 export function useQueue() {
   const [queue, setQueue] = useState(() => loadQueue());
-  const [activeToken, setActiveToken] = useState(() => {
-    const initialQueue = loadQueue();
-    return loadActiveToken(initialQueue);
-  });
+  const [activeTokenId, setActiveTokenId] = useState(() => loadActiveTokenId());
+  const [settings, setSettings] = useState(() => loadSettings());
+
+  const activeToken = useMemo(() => {
+    if (!activeTokenId) return null;
+    return queue.find((item) => item.id === activeTokenId) || null;
+  }, [queue, activeTokenId]);
 
   const refresh = useCallback(() => {
-    const nextQueue = loadQueue();
-    setQueue(nextQueue);
-    setActiveToken(loadActiveToken(nextQueue));
+    setQueue(loadQueue());
+    setActiveTokenId(loadActiveTokenId());
+    setSettings(loadSettings());
   }, []);
 
   useEffect(() => {
@@ -30,7 +35,8 @@ export function useQueue() {
       if (
         event.key === null ||
         event.key === QUEUE_STORAGE_KEY ||
-        event.key === ACTIVE_TOKEN_STORAGE_KEY
+        event.key === ACTIVE_TOKEN_STORAGE_KEY ||
+        event.key === SETTINGS_STORAGE_KEY
       ) {
         refresh();
       }
@@ -45,5 +51,5 @@ export function useQueue() {
     };
   }, [refresh]);
 
-  return { queue, activeToken, refresh, setQueue };
+  return { queue, activeToken, settings, refresh };
 }
