@@ -1,32 +1,34 @@
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Clock, ListOrdered, Ticket, Users } from 'lucide-react';
 import StatCard from '../components/StatCard';
 import QueueTable from '../components/QueueTable';
 import { QUEUE_STATUSES, SHOP_INFO } from '../data/sampleQueue';
-import { loadQueue } from '../services/queueStorage';
+import { useQueue } from '../hooks/useQueue';
+import { getQueueStats, sortQueueForDisplay } from '../services/queueStorage';
 
-// Student Dashboard (Home)
-// TODO: Connect dashboard summary values to live LocalStorage queue state instead of static sample reads.
 export default function Dashboard() {
-  const queue = loadQueue();
+  const { queue } = useQueue();
+  const stats = useMemo(() => getQueueStats(queue), [queue]);
 
-  // TODO: Compute dynamic queue statistics and update when queue changes.
-  const currentlyServing = queue.find(
-    (item) => item.status === QUEUE_STATUSES.SERVING
-  );
-  const waitingItems = queue.filter(
-    (item) => item.status === QUEUE_STATUSES.WAITING
-  );
+  const activePreview = useMemo(() => {
+    const activeItems = queue.filter(
+      (item) => item.status !== QUEUE_STATUSES.COMPLETED
+    );
+    return sortQueueForDisplay(activeItems).slice(0, 5);
+  }, [queue]);
 
   return (
-    <div>
-      <h1>{SHOP_INFO.name}</h1>
-      <p>
-        {SHOP_INFO.location} | {SHOP_INFO.hours}
-      </p>
+    <div className="page-section">
+      <div className="page-header">
+        <h1>{SHOP_INFO.name}</h1>
+        <p className="page-subtitle">
+          {SHOP_INFO.location} &bull; {SHOP_INFO.hours}
+        </p>
+      </div>
 
       <div className="actions-bar">
-        <Link className="button-link" to="/generate">
+        <Link className="button-link btn-primary" to="/generate">
           Generate Token
         </Link>
         <Link className="button-link" to="/my-token">
@@ -40,29 +42,41 @@ export default function Dashboard() {
       <div className="stats-row">
         <StatCard
           label="Currently Serving"
-          value={currentlyServing ? currentlyServing.tokenNumber : 'None'}
+          value={stats.servingToken ? stats.servingToken.tokenNumber : 'None'}
           icon={Ticket}
+          tone="serving"
         />
         <StatCard
           label="Students Waiting"
-          value={waitingItems.length}
+          value={stats.waiting}
           icon={Users}
+          tone="waiting"
         />
         <StatCard
-          label="Total Sample Tokens"
-          value={queue.length}
+          label="Total Tokens"
+          value={stats.total}
           icon={ListOrdered}
         />
-        <StatCard label="Estimated Wait" value="-- mins" icon={Clock} />
+        <StatCard
+          label="Estimated Wait"
+          value={`~${stats.estimatedWaitMinutes} mins`}
+          icon={Clock}
+        />
       </div>
 
       <section className="card">
-        <h2>Basic Queue Status</h2>
-        <p>
-          Showing initial sample entries. TODO: Implement live queue ordering
-          and automatic refresh from LocalStorage.
-        </p>
-        <QueueTable items={queue.slice(0, 5)} showActions={false} />
+        <div className="section-heading-row">
+          <h2>Active Queue Preview</h2>
+          <Link to="/queue" className="text-link">
+            View full queue &rarr;
+          </Link>
+        </div>
+        <QueueTable
+          items={activePreview}
+          showActions={false}
+          maskPII={true}
+          emptyMessage="No active tokens right now. Generate a token to get started!"
+        />
       </section>
     </div>
   );

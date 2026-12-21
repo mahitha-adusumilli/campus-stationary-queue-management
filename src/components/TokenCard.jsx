@@ -1,48 +1,114 @@
-// Displays details for a single token.
-// TODO: Add visual status badges, queue position estimate, and proper empty/error states.
-export default function TokenCard({ token }) {
+import { Link } from 'react-router-dom';
+import { Clock, Ticket } from 'lucide-react';
+import { QUEUE_STATUSES } from '../data/sampleQueue';
+import { formatTimestamp } from '../services/queueStorage';
+
+function getStatusClassName(status) {
+  if (status === QUEUE_STATUSES.SERVING) return 'status-label status-serving';
+  if (status === QUEUE_STATUSES.COMPLETED) return 'status-label status-completed';
+  return 'status-label status-waiting';
+}
+
+export default function TokenCard({ token, queuePosition = null, onClearToken }) {
   if (!token) {
     return (
-      <div className="card">
-        <p>No token found.</p>
-        {/* TODO: Add a link/button to Generate Token and a proper empty state message. */}
+      <div className="card empty-state">
+        <Ticket size={32} className="empty-state-icon" aria-hidden="true" />
+        <h3>No active token yet</h3>
+        <p>You haven&apos;t requested a stationery queue token in this browser.</p>
+        <Link className="button-link btn-primary" to="/generate">
+          Generate Token
+        </Link>
       </div>
     );
   }
 
   return (
     <div className="card token-card">
-      <h3>Token Number: {token.tokenNumber}</h3>
-      <p>
-        <strong>Student Name:</strong> {token.studentName}
-      </p>
-      <p>
-        <strong>Student ID:</strong> {token.studentId}
-      </p>
-      <p>
-        <strong>Department:</strong> {token.department}
-      </p>
-      {token.yearOfStudy && (
-        <p>
-          <strong>Year of Study:</strong> {token.yearOfStudy}
-        </p>
+      <div className="token-card-header">
+        <div>
+          <span className="token-label">Token Number</span>
+          <h2 className="token-number">{token.tokenNumber}</h2>
+        </div>
+        <span className={getStatusClassName(token.status)}>{token.status}</span>
+      </div>
+
+      {token.status === QUEUE_STATUSES.SERVING && (
+        <div className="notice notice-success">
+          It&apos;s your turn! Please proceed to the counter now.
+        </div>
       )}
-      <p>
-        <strong>Service Requested:</strong> {token.serviceType}
-      </p>
-      {token.description && (
-        <p>
-          <strong>Description:</strong> {token.description}
-        </p>
+
+      {token.status === QUEUE_STATUSES.WAITING && queuePosition && (
+        <div className="token-position-box">
+          <div className="token-position-item">
+            <span className="token-label">Queue Position</span>
+            <strong>#{queuePosition.position} in waiting list</strong>
+          </div>
+          <div className="token-position-item">
+            <span className="token-label">Tokens Ahead</span>
+            <strong>{queuePosition.aheadCount}</strong>
+          </div>
+          <div className="token-position-item">
+            <span className="token-label">
+              <Clock size={14} aria-hidden="true" /> Est. Wait
+            </span>
+            <strong>~{queuePosition.estimatedWaitMinutes} mins</strong>
+          </div>
+        </div>
       )}
-      <p>
-        <strong>Status:</strong>{' '}
-        <span className="status-label">{token.status}</span>
-      </p>
-      <p>
-        <strong>Request Date:</strong> {token.createdAt}
-      </p>
-      {/* TODO: Format createdAt nicely and calculate current position in queue. */}
+
+      {token.status === QUEUE_STATUSES.COMPLETED && (
+        <div className="notice notice-info">
+          This token has been completed. You can request a new token anytime.
+        </div>
+      )}
+
+      <dl className="token-details-grid">
+        <div>
+          <dt>Student Name</dt>
+          <dd>{token.studentName}</dd>
+        </div>
+        <div>
+          <dt>Student ID</dt>
+          <dd>{token.studentId}</dd>
+        </div>
+        <div>
+          <dt>Department</dt>
+          <dd>{token.department}</dd>
+        </div>
+        {token.yearOfStudy && (
+          <div>
+            <dt>Year of Study</dt>
+            <dd>{token.yearOfStudy}</dd>
+          </div>
+        )}
+        <div>
+          <dt>Service Requested</dt>
+          <dd>{token.serviceType}</dd>
+        </div>
+        <div>
+          <dt>Requested At</dt>
+          <dd>{formatTimestamp(token.createdAt)}</dd>
+        </div>
+        {token.description && (
+          <div className="token-detail-full">
+            <dt>Description</dt>
+            <dd>{token.description}</dd>
+          </div>
+        )}
+      </dl>
+
+      <div className="actions-bar token-card-actions">
+        <Link className="button-link" to="/queue">
+          View Queue Status
+        </Link>
+        {onClearToken && (
+          <button type="button" className="btn-secondary" onClick={onClearToken}>
+            Clear Active Token
+          </button>
+        )}
+      </div>
     </div>
   );
 }

@@ -40,7 +40,7 @@ Students often wait in long physical queues at campus stationery shops to purcha
 - **Vite** (`^6.0.11`) — Fast development server and bundler
 - **JavaScript (ES Modules)** — Application logic
 - **CSS** (`src/index.css`) — Minimal starter styling
-- **React Router** (`react-router-dom`) — Client-side routing across all 6 pages
+- **React Router** (`react-router-dom` `^7.1.5`) — Client-side routing across all 6 pages
 - **LocalStorage** — Browser-based local data persistence
 - **Lucide React** (`lucide-react`) — Iconography
 
@@ -59,7 +59,7 @@ Students often wait in long physical queues at campus stationery shops to purcha
 1. Clone the repository:
    ```bash
    git clone <repository-url>
-   cd stationary-q-management
+   cd Campus-Central-Stationery-Print-Shop
    ```
 2. Install project dependencies:
    ```bash

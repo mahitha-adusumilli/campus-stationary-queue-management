@@ -1,37 +1,51 @@
-import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import TokenForm from '../components/TokenForm';
+import { QUEUE_STATUSES } from '../data/sampleQueue';
 import {
+  createTokenId,
   generateNextTokenNumber,
+  loadQueue,
   saveActiveToken,
   saveQueue,
 } from '../services/queueStorage';
 
-// Generate Token Page
-// TODO: Implement full validation, unique token generation, LocalStorage persistence,
-// and feedback/navigation after a token is created.
 export default function GenerateToken() {
-  const [statusMessage, setStatusMessage] = useState('');
+  const navigate = useNavigate();
 
   const handleTokenSubmit = (formData) => {
-    // Placeholder handler: does not validate or persist a real token yet.
-    const placeholderTokenNumber = generateNextTokenNumber([]);
-    saveQueue([]);
-    saveActiveToken(null);
+    const currentQueue = loadQueue();
+    const newToken = {
+      id: createTokenId(currentQueue),
+      tokenNumber: generateNextTokenNumber(currentQueue),
+      studentName: formData.studentName,
+      studentId: formData.studentId,
+      department: formData.department,
+      yearOfStudy: formData.yearOfStudy,
+      serviceType: formData.serviceType,
+      description: formData.description,
+      status: QUEUE_STATUSES.WAITING,
+      createdAt: new Date().toISOString(),
+    };
 
-    console.log('TODO: Create and save token from form data:', formData);
-    setStatusMessage(
-      `Placeholder submit triggered (preview token: ${placeholderTokenNumber}). TODO: Implement token generation and LocalStorage persistence.`
-    );
+    const updatedQueue = [...currentQueue, newToken];
+    saveQueue(updatedQueue);
+    saveActiveToken(newToken.id);
+
+    navigate('/my-token', {
+      state: {
+        message: `Token ${newToken.tokenNumber} generated successfully!`,
+      },
+    });
   };
 
   return (
-    <div>
-      <h1>Generate Token</h1>
-      <p>
-        Fill in your student details and select the stationery service you need.
-      </p>
-
-      {statusMessage && <div className="notice">{statusMessage}</div>}
+    <div className="page-section">
+      <div className="page-header">
+        <h1>Generate Token</h1>
+        <p className="page-subtitle">
+          Fill in your student details and select the stationery service you need.
+        </p>
+      </div>
 
       <TokenForm onSubmitToken={handleTokenSubmit} />
     </div>
